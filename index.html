@@ -1,217 +1,34 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#173c32">
-<meta name="description" content="拍摄收据，识别商品和价格，管理个人与生意支出。">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<title>SmartReceipt AI</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173c32"><meta name="description" content="拍摄收据，识别商品和价格，管理个人与生意支出。"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><title>SmartReceipt AI V0.2</title>
 <style>
-:root{--green:#173c32;--green2:#285848;--cream:#f5f4ef;--ink:#202923;--muted:#69756e;--line:#e2e6df;--orange:#efb45c;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
-header{background:var(--green);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:3}
-.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.sub{font-size:12px;opacity:.75;margin-top:3px}
-main{max-width:720px;margin:auto;padding:16px 15px 92px}.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 16px}
-.tab{border:0;border-radius:20px;padding:10px 15px;background:#e6e9e2;color:#3f4c44;font-weight:650;white-space:nowrap}
-.tab.active{background:var(--green);color:white}
-.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #162b1c08}
-.eyebrow{color:var(--muted);font-size:12px}.amount{font-size:32px;font-weight:800;margin:4px 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f2f5f0;border-radius:14px;padding:13px}.stat b{display:block;font-size:19px;margin-top:4px}
-button,.btn{border:0;border-radius:12px;padding:13px 15px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}
-button.secondary,.btn.secondary{background:#edf1ec;color:var(--green)}button.orange{background:var(--orange);color:#342719}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{width:100%}
-input,select,textarea{width:100%;border:1px solid #d9dfd8;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit;font-size:14px}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
-.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
-.item{display:grid;grid-template-columns:1fr 100px 34px;gap:7px;margin:8px 0}
-.item button{padding:8px;background:#f8e9e6;color:#9b3b2f}
-.small{font-size:12px;color:var(--muted);line-height:1.5}
-.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#edf3ee;color:#285848;font-size:11px}
-.listrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-footer{position:fixed;bottom:0;left:0;right:0;padding:10px 15px calc(10px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid var(--line);text-align:center;font-size:11px;color:var(--muted)}
-.progress{height:6px;background:#e7ece7;border-radius:10px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--orange)}
-.notice{padding:11px;border-radius:12px;background:#fff6e7;color:#74501e;font-size:12px;line-height:1.5}
-h2{font-size:18px;margin:5px 0 10px}h3{font-size:15px;margin:12px 0 6px}
-@media(min-width:600px){main{padding-top:22px}.amount{font-size:38px}}
-</style>
-</head>
-<body>
-<header><div class="brand">🧾 SmartReceipt AI</div><div class="sub">智能单据管家 · MYR / RM</div></header>
-<main>
-<nav class="tabs" aria-label="主导航">
-<button class="tab active" data-tab="home">首页</button>
-<button class="tab" data-tab="scan">拍单据</button>
-<button class="tab" data-tab="records">账目</button>
-<button class="tab" data-tab="reports">报告</button>
-<button class="tab" data-tab="settings">设置</button>
-</nav>
-
-<section id="home">
-<div class="card" style="background:var(--green);color:white;border:0">
-<div class="eyebrow" style="color:#d2e1d8">本月已记录支出</div>
-<div class="amount" id="monthTotal">RM 0.00</div>
-<div class="grid">
-<div class="stat"><span class="eyebrow">个人 / 家庭</span><b id="personalTotal">RM 0.00</b></div>
-<div class="stat"><span class="eyebrow">Mamie Kitchen</span><b id="businessTotal">RM 0.00</b></div>
-</div>
-</div>
-<div class="actions">
-<button onclick="showTab('scan')">📷 拍摄收据</button>
-<button class="secondary" onclick="document.getElementById('galleryInput').click()">🖼️ 相册选单据</button>
-</div>
-<div class="card"><h2>最近记录</h2><div id="recent"><div class="small">还没有记录。拍摄第一张收据开始使用。</div></div></div>
-<div class="notice">提示：AI 识别结果可能有误。保存前请核对商品名称、金额和收据总额，并保留原始收据。</div>
-</section>
-
-<section id="scan" class="hidden">
-<div class="card">
-<h2>新增收据</h2>
-<label>账目归属</label>
-<select id="scope"><option value="personal">个人 / 家庭</option><option value="business">Mamie Kitchen 生意</option></select>
-<div class="actions" style="margin-top:12px">
-<button onclick="document.getElementById('cameraInput').click()">📷 拍照</button>
-<button class="secondary" onclick="document.getElementById('galleryInput').click()">从相册选择</button>
-</div>
-<input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
-<input id="galleryInput" type="file" accept="image/*" class="hidden">
-<div id="imagePreview" class="hidden" style="margin-top:12px"><img id="previewImg" style="width:100%;border-radius:12px;max-height:260px;object-fit:contain;background:#f2f2f2"></div>
-<div id="ocrStatus" class="small" style="margin-top:10px">支持简体中文、英文和马来文。首次使用需联网下载语言模型，可能需要稍等。</div>
-<div class="progress" style="margin-top:8px"><i id="progressBar"></i></div>
-</div>
-<div id="editor" class="card hidden">
-<h2>核对 AI 识别结果</h2>
-<div class="notice">请检查识别内容。不同商家的收据格式不同，商品与金额配对未必完全准确。</div>
-<label>商家名称</label><input id="merchant" placeholder="例如：99 Speedmart">
-<div class="row">
-<div><label>购买日期</label><input id="date" type="date"></div>
-<div><label>总额 (RM)</label><input id="total" inputmode="decimal" placeholder="0.00"></div>
-</div>
-<label>商品明细</label><div id="items"></div>
-<button class="secondary" style="width:100%;margin:4px 0 10px" onclick="addItem()">＋ 添加商品</button>
-<label>原始 OCR 文字（可检查）</label><textarea id="rawText" rows="4" placeholder="识别出的收据文字会显示在这里"></textarea>
-<button class="orange" style="width:100%;margin-top:12px" onclick="saveReceipt()">确认并保存记录</button>
-</div>
-</section>
-
-<section id="records" class="hidden">
-<div class="card"><h2>所有账目</h2>
-<div class="row"><select id="filterScope" onchange="renderRecords()"><option value="all">全部账目</option><option value="personal">个人 / 家庭</option><option value="business">Mamie Kitchen</option></select><button class="secondary" onclick="exportCSV()">导出 CSV</button></div>
-<div id="recordList" style="margin-top:10px"></div>
-</div>
-</section>
-
-<section id="reports" class="hidden">
-<div class="card"><h2>支出报告</h2><div class="eyebrow">本月支出</div><div class="amount" id="reportTotal">RM 0.00</div><div id="reportBreakdown"></div></div>
-<div class="card"><h2>使用小提示</h2><p class="small">之后可以继续加入商品分类、常买商品价格比较、月度趋势图和 Excel 文件导出。</p></div>
-</section>
-
-<section id="settings" class="hidden">
-<div class="card"><h2>设置与数据</h2>
-<p class="small">数据目前保存在这台手机的浏览器本机储存空间。清除浏览器资料或更换手机可能导致数据丢失。</p>
-<button class="secondary" style="width:100%;margin:5px 0" onclick="backupJSON()">下载数据备份 (JSON)</button>
-<button class="secondary" style="width:100%;margin:5px 0" onclick="exportCSV()">导出商品明细 (CSV)</button>
-<button style="width:100%;margin:5px 0;background:#9b3b2f" onclick="clearData()">清除本机全部记录</button>
-</div>
-<div class="card"><h2>版本信息</h2><div class="small">SmartReceipt AI · Phone-first PWA prototype<br>OCR：Tesseract.js（简体中文 + English + Bahasa Melayu；首次使用需联网下载语言包）<br>版本 0.2.0</div></div>
-</section>
-</main>
-<footer>SmartReceipt AI · 请核对 AI 识别结果后再保存</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<script>
-const DBKEY='smartreceipt_records_v1';
-let records=JSON.parse(localStorage.getItem(DBKEY)||'[]');
-let draftItems=[];
-let currentImageData='';
-const $=id=>document.getElementById(id);
-const money=n=>'RM '+(Number(n)||0).toFixed(2);
-function showTab(tab){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- $(tab).classList.remove('hidden');
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='records')renderRecords(); if(tab==='home')renderHome(); if(tab==='reports')renderReports();
-}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-function monthRecords(){const m=new Date().toISOString().slice(0,7);return records.filter(r=>(r.date||'').slice(0,7)===m)}
-function sum(list){return list.reduce((a,r)=>a+(Number(r.total)||0),0)}
-function renderHome(){
- const m=monthRecords();$('monthTotal').textContent=money(sum(m));
- $('personalTotal').textContent=money(sum(m.filter(r=>r.scope==='personal')));
- $('businessTotal').textContent=money(sum(m.filter(r=>r.scope==='business')));
- $('recent').innerHTML=records.slice().reverse().slice(0,5).map(recordHTML).join('')||'<div class="small">还没有记录。拍摄第一张收据开始使用。</div>';
-}
-function recordHTML(r){return `<div class="listrow"><div><b>${esc(r.merchant||'未命名商家')}</b><div class="small">${esc(r.date||'')} · ${r.scope==='business'?'Mamie Kitchen':'个人 / 家庭'} · ${(r.items||[]).length} 项</div></div><b>${money(r.total)}</b></div>`}
-function renderRecords(){
- const f=$('filterScope').value;const list=records.filter(r=>f==='all'||r.scope===f).slice().reverse();
- $('recordList').innerHTML=list.map(r=>`<div class="card" style="margin:8px 0"><div class="listrow"><div><b>${esc(r.merchant||'未命名商家')}</b><div class="small">${esc(r.date)} · ${r.scope==='business'?'Mamie Kitchen':'个人 / 家庭'}</div></div><b>${money(r.total)}</b></div>${(r.items||[]).map(i=>`<div class="listrow small"><span>${esc(i.name)} × ${esc(i.qty||'1')}</span><span>${money(i.price)}</span></div>`).join('')}<button class="secondary" style="margin-top:8px" onclick="deleteRecord('${r.id}')">删除这笔记录</button></div>`).join('')||'<p class="small">没有符合条件的记录。</p>';
-}
-function renderReports(){
- const m=monthRecords();$('reportTotal').textContent=money(sum(m));
- $('reportBreakdown').innerHTML=`<div class="listrow"><span>个人 / 家庭</span><b>${money(sum(m.filter(r=>r.scope==='personal')))}</b></div><div class="listrow"><span>Mamie Kitchen</span><b>${money(sum(m.filter(r=>r.scope==='business')))}</b></div><div class="listrow"><span>本月收据数量</span><b>${m.length}</b></div>`;
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addItem(name='',price='',qty='1'){
- draftItems.push({name,price,qty});renderItems();
-}
-function renderItems(){
- $('items').innerHTML=draftItems.map((it,i)=>`<div class="item"><input aria-label="商品名称" placeholder="商品名称" value="${esc(it.name)}" oninput="draftItems[${i}].name=this.value"><input aria-label="价格" inputmode="decimal" placeholder="RM" value="${esc(it.price)}" oninput="draftItems[${i}].price=this.value"><button onclick="draftItems.splice(${i},1);renderItems()">×</button></div>`).join('');
-}
-async function handleFile(file){
- if(!file)return;
- const url=URL.createObjectURL(file);$('previewImg').src=url;$('imagePreview').classList.remove('hidden');
- $('editor').classList.remove('hidden');$('ocrStatus').textContent='正在准备 OCR…';$('progressBar').style.width='5%';
- $('date').value=new Date().toISOString().slice(0,10);$('merchant').value='';$('total').value='';draftItems=[];renderItems();
- const reader=new FileReader();reader.onload=()=>{currentImageData=reader.result};reader.readAsDataURL(file);
- if(!window.Tesseract){$('ocrStatus').textContent='OCR 引擎加载失败。请检查网络，或手动填写明细。';return}
- try{
-  $('ocrStatus').textContent='AI 正在读取收据文字，请稍候…';
-  const result=await Tesseract.recognize(file,'chi_sim+eng+msa',{logger:m=>{if(m.status==='recognizing text')$('progressBar').style.width=Math.round(m.progress*100)+'%'}});
-  const text=result.data.text||'';$('rawText').value=text;
-  parseOCR(text);$('ocrStatus').textContent='初步识别完成。请逐项核对，尤其是小数点、商品和总额。';
-  $('progressBar').style.width='100%';
- }catch(e){$('ocrStatus').textContent='OCR 暂时无法识别：'+e.message+'。你仍可手动填写。'}
-}
-function parseOCR(text){
- const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
- $('merchant').value=lines.find(s=>s.length>2&&s.length<45&&!/\d{1,2}[./-]\d{1,2}/.test(s))||'';
- const dateMatch=text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
- if(dateMatch)$('date').value=`${dateMatch[1]}-${dateMatch[2].padStart(2,'0')}-${dateMatch[3].padStart(2,'0')}`;
- const moneyRe=/(?:RM|MYR)?\s*(\d{1,5}[.,]\d{2})\s*$/i;
- let candidates=[];
- for(const line of lines){
-  const m=line.match(moneyRe);if(!m)continue;
-  const name=line.slice(0,m.index).replace(/[|*#]/g,' ').trim();
-  const val=m[1].replace(',','.');
-  if(/total|amount|cash|change|tax|subtotal|rounding|balance|jumlah/i.test(line)){
-   if(/total|amount|jumlah/i.test(line))$('total').value=val;
-  }else if(name.length>1)candidates.push({name:name.slice(0,70),price:val,qty:'1'});
- }
- draftItems=candidates.slice(0,40);renderItems();
- if(!$('total').value&&draftItems.length)$('total').value=draftItems.reduce((a,x)=>a+Number(x.price||0),0).toFixed(2);
-}
-function saveReceipt(){
- const total=Number($('total').value);
- if(!Number.isFinite(total)||total<0){alert('请填写有效的收据总额。');return}
- const rec={id:Date.now().toString(),scope:$('scope').value,merchant:$('merchant').value.trim(),date:$('date').value,total,items:draftItems.filter(i=>i.name.trim()).map(i=>({...i})),rawText:$('rawText').value,image:currentImageData,createdAt:new Date().toISOString()};
- records.push(rec);localStorage.setItem(DBKEY,JSON.stringify(records));
- $('ocrStatus').textContent='已保存！';$('editor').classList.add('hidden');$('imagePreview').classList.add('hidden');currentImageData='';renderHome();showTab('home');
-}
-function deleteRecord(id){if(!confirm('确定删除这笔记录？'))return;records=records.filter(r=>r.id!==id);localStorage.setItem(DBKEY,JSON.stringify(records));renderRecords();renderHome()}
-function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
-function exportCSV(){
- const rows=[['日期','账目归属','商家','商品','数量','单价(RM)','收据总额(RM)']];
- records.forEach(r=>{if(r.items.length)r.items.forEach(i=>rows.push([r.date,r.scope,r.merchant,i.name,i.qty,i.price,r.total]));else rows.push([r.date,r.scope,r.merchant,'','','',r.total])});
- const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
- download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'SmartReceiptAI_records.csv');
-}
-function backupJSON(){download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'SmartReceiptAI_backup.json')}
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
-function clearData(){if(!confirm('这会删除本机所有收据记录，且无法恢复。建议先备份。确定继续？'))return;records=[];localStorage.removeItem(DBKEY);renderHome();alert('本机记录已清除。')}
-$('cameraInput').addEventListener('change',e=>handleFile(e.target.files[0]));
-$('galleryInput').addEventListener('change',e=>handleFile(e.target.files[0]));
-renderHome();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-</body></html>
+:root{--green:#173c32;--green2:#285848;--cream:#f5f4ef;--ink:#202923;--muted:#69756e;--line:#e2e6df;--orange:#efb45c}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}header{background:var(--green);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:3}.brand{font-size:21px;font-weight:800}.sub{font-size:12px;opacity:.8;margin-top:3px}main{max-width:720px;margin:auto;padding:16px 15px 92px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:16px}.tab{border:0;border-radius:20px;padding:10px 14px;background:#e6e9e2;color:#3f4c44;font-weight:650;white-space:nowrap}.tab.active{background:var(--green);color:white}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #162b1c08}.eyebrow{color:var(--muted);font-size:12px}.amount{font-size:32px;font-weight:800;margin:4px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f2f5f0;border-radius:14px;padding:13px}.stat b{display:block;font-size:19px;margin-top:4px}button,.btn{border:0;border-radius:12px;padding:13px 15px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:#edf1ec;color:var(--green)}button.orange{background:var(--orange);color:#342719}button.danger{background:#9b3b2f}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{width:100%}input,select,textarea{width:100%;border:1px solid #d9dfd8;border-radius:10px;padding:11px;background:white;color:var(--ink);font:inherit;font-size:14px}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}.item{display:grid;grid-template-columns:1fr 92px 34px;gap:7px;margin:8px 0}.item button{padding:8px;background:#f8e9e6;color:#9b3b2f}.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.listrow{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}footer{position:fixed;bottom:0;left:0;right:0;padding:10px 15px calc(10px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid var(--line);text-align:center;font-size:11px;color:var(--muted)}.progress{height:6px;background:#e7ece7;border-radius:10px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--orange)}.notice{padding:11px;border-radius:12px;background:#fff6e7;color:#74501e;font-size:12px;line-height:1.5}h2{font-size:18px;margin:5px 0 10px}h3{font-size:15px;margin:12px 0 6px}.preview{width:100%;border-radius:12px;max-height:260px;object-fit:contain;background:#f2f2f2}@media(min-width:600px){main{padding-top:22px}}
+</style></head><body>
+<header><div class="brand">🧾 SmartReceipt AI</div><div class="sub">智能单据管家 · MYR / RM · V0.2</div></header><main>
+<nav class="tabs"><button class="tab active" data-tab="home">首页</button><button class="tab" data-tab="scan">拍单据</button><button class="tab" data-tab="records">账目</button><button class="tab" data-tab="reports">报告</button><button class="tab" data-tab="settings">设置</button></nav>
+<section id="home"><div class="card" style="background:var(--green);color:white;border:0"><div class="eyebrow" style="color:#d2e1d8">本月已记录支出</div><div class="amount" id="monthTotal">RM 0.00</div><div class="grid"><div class="stat"><span class="eyebrow">个人 / 家庭</span><b id="personalTotal">RM 0.00</b></div><div class="stat"><span class="eyebrow">Mamie Kitchen</span><b id="businessTotal">RM 0.00</b></div></div></div><div class="actions"><button onclick="showTab('scan')">📷 拍摄收据</button><button class="secondary" onclick="document.getElementById('galleryInput').click()">🖼️ 相册选单据</button></div><div class="card"><h2>最近记录</h2><div id="recent" class="small">还没有记录。</div></div><div class="notice">保存前请核对商品名称、金额和收据总额。建议定期在「设置」下载 JSON 备份。</div></section>
+<section id="scan" class="hidden"><div class="card"><h2>新增收据</h2><label>账目归属</label><select id="scope"><option value="personal">个人 / 家庭</option><option value="business">Mamie Kitchen 生意</option></select><label>OCR 语言</label><select id="ocrLang"><option value="eng+msa">英文 + 马来文（推荐普通收据）</option><option value="chi_sim+eng">简体中文 + 英文</option><option value="chi_sim+eng+msa">三语混合（较慢）</option><option value="eng">仅英文</option></select><div class="actions" style="margin-top:12px"><button onclick="$('cameraInput').click()">📷 拍照</button><button class="secondary" onclick="$('galleryInput').click()">从相册选择</button></div><input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden"><input id="galleryInput" type="file" accept="image/*" class="hidden"><div id="imagePreview" class="hidden" style="margin-top:12px"><img id="previewImg" class="preview"></div><div id="ocrStatus" class="small" style="margin-top:10px">首次使用需联网下载 OCR 引擎和语言包。建议收据平放、光线充足、文字清晰。</div><div class="progress" style="margin-top:8px"><i id="progressBar"></i></div></div>
+<div id="editor" class="card hidden"><h2>核对识别结果</h2><div class="notice">OCR 只负责读取文字，不保证理解商品与金额的对应关系。请检查后再保存。</div><label>商家名称</label><input id="merchant" placeholder="例如：99 Speedmart"><div class="row"><div><label>购买日期</label><input id="date" type="date"></div><div><label>总额 (RM)</label><input id="total" inputmode="decimal" placeholder="0.00"></div></div><label>商品明细</label><div id="items"></div><button class="secondary" style="width:100%;margin:4px 0 10px" onclick="addItem()">＋ 添加商品</button><label>原始 OCR 文字（可检查）</label><textarea id="rawText" rows="5" placeholder="识别出的收据文字"></textarea><button class="orange" style="width:100%;margin-top:12px" onclick="saveReceipt()">确认并保存记录</button></div></section>
+<section id="records" class="hidden"><div class="card"><h2>所有账目</h2><div class="row"><select id="filterScope" onchange="renderRecords()"><option value="all">全部账目</option><option value="personal">个人 / 家庭</option><option value="business">Mamie Kitchen</option></select><button class="secondary" onclick="exportCSV()">导出 CSV</button></div><div id="recordList" style="margin-top:10px"></div></div></section>
+<section id="reports" class="hidden"><div class="card"><h2>支出报告</h2><div class="eyebrow">本月支出</div><div class="amount" id="reportTotal">RM 0.00</div><div id="reportBreakdown"></div></div></section>
+<section id="settings" class="hidden"><div class="card"><h2>设置与数据</h2><div class="notice">账目储存在本机 IndexedDB。请定期下载备份；清除浏览器资料、卸载浏览器或更换手机仍可能导致数据丢失。</div><button class="secondary" style="width:100%;margin:8px 0" onclick="backupJSON()">⬇ 下载完整备份（JSON）</button><button class="secondary" style="width:100%;margin:5px 0" onclick="$('restoreInput').click()">⬆ 从 JSON 备份恢复</button><input id="restoreInput" type="file" accept="application/json,.json" class="hidden"><button class="secondary" style="width:100%;margin:5px 0" onclick="exportCSV()">导出商品明细（CSV）</button><button class="danger" style="width:100%;margin:5px 0" onclick="clearData()">清除本机全部记录</button><p class="small" id="dbStatus">正在检查本机储存…</p></div><div class="card"><h2>版本信息</h2><div class="small">SmartReceipt AI · V0.2.0<br>储存：IndexedDB（本机）<br>OCR：Tesseract.js 5（简体中文 / English / Bahasa Melayu）<br>AI API：尚未接入；目前不会产生 AI API 费用。</div></div></section>
+</main><footer>SmartReceipt AI · 请核对识别结果后再保存</footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script>
+const DB_NAME='SmartReceiptAI_DB', DB_VERSION=1, STORE='receipts', LEGACY_KEY='smartreceipt_records_v1';let db,records=[],draftItems=[],currentImageData='';const $=id=>document.getElementById(id);const money=n=>'RM '+(Number(n)||0).toFixed(2);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function allDB(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function putDB(rec){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rec);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function deleteDB(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function replaceAllDB(list){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE);s.clear();list.forEach(r=>s.put(r));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function init(){try{db=await openDB();let data=await allDB();if(!data.length){const old=JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]');if(old.length){await replaceAllDB(old);localStorage.removeItem(LEGACY_KEY);data=old;$('dbStatus').textContent='已把旧版本记录迁移到新储存。'}}records=data;$('dbStatus').textContent+=' 本机数据库正常；目前 '+records.length+' 笔记录。';}catch(e){$('dbStatus').textContent='本机数据库无法开启：'+e.message+'。请不要清除浏览器资料。'}renderHome()}
+function showTab(tab){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='records')renderRecords();if(tab==='home')renderHome();if(tab==='reports')renderReports()};document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function monthRecords(){const m=new Date().toISOString().slice(0,7);return records.filter(r=>(r.date||'').slice(0,7)===m)}function sum(a){return a.reduce((n,r)=>n+(Number(r.total)||0),0)}function renderHome(){const m=monthRecords();$('monthTotal').textContent=money(sum(m));$('personalTotal').textContent=money(sum(m.filter(r=>r.scope==='personal')));$('businessTotal').textContent=money(sum(m.filter(r=>r.scope==='business')));$('recent').innerHTML=records.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5).map(recordHTML).join('')||'还没有记录。'}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function recordHTML(r){return `<div class="listrow"><div><b>${esc(r.merchant||'未命名商家')}</b><div class="small">${esc(r.date||'')} · ${r.scope==='business'?'Mamie Kitchen':'个人 / 家庭'} · ${(r.items||[]).length} 项</div></div><b>${money(r.total)}</b></div>`}function renderRecords(){const f=$('filterScope').value,list=records.filter(r=>f==='all'||r.scope===f).slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));$('recordList').innerHTML=list.map(r=>`<div class="card" style="margin:8px 0"><div class="listrow"><div><b>${esc(r.merchant||'未命名商家')}</b><div class="small">${esc(r.date||'')} · ${r.scope==='business'?'Mamie Kitchen':'个人 / 家庭'}</div></div><b>${money(r.total)}</b></div>${(r.items||[]).map(i=>`<div class="listrow small"><span>${esc(i.name)} × ${esc(i.qty||'1')}</span><span>${money(i.price)}</span></div>`).join('')}<button class="secondary" style="margin-top:8px" onclick="deleteRecord('${r.id}')">删除这笔记录</button></div>`).join('')||'<p class="small">没有符合条件的记录。</p>'}function renderReports(){const m=monthRecords();$('reportTotal').textContent=money(sum(m));$('reportBreakdown').innerHTML=`<div class="listrow"><span>个人 / 家庭</span><b>${money(sum(m.filter(r=>r.scope==='personal')))}</b></div><div class="listrow"><span>Mamie Kitchen</span><b>${money(sum(m.filter(r=>r.scope==='business')))}</b></div><div class="listrow"><span>本月收据数量</span><b>${m.length}</b></div>`}
+function addItem(name='',price='',qty='1'){draftItems.push({name,price,qty});renderItems()}function renderItems(){$('items').innerHTML=draftItems.map((it,i)=>`<div class="item"><input aria-label="商品名称" placeholder="商品名称" value="${esc(it.name)}" oninput="draftItems[${i}].name=this.value"><input aria-label="金额" inputmode="decimal" placeholder="RM" value="${esc(it.price)}" oninput="draftItems[${i}].price=this.value"><button onclick="draftItems.splice(${i},1);renderItems()">×</button></div>`).join('')}
+function preprocess(file){return new Promise((resolve,reject)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(3,Math.max(1.5,2000/Math.max(img.width,img.height)));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){let v=(.299*d[i]+.587*d[i+1]+.114*d[i+2]);v=Math.max(0,Math.min(255,(v-128)*1.35+128));d[i]=d[i+1]=d[i+2]=v;}x.putImageData(im,0,0);c.toBlob(b=>{URL.revokeObjectURL(u);b?resolve(b):reject(new Error('图片处理失败'))},'image/png')};img.onerror=()=>reject(new Error('无法读取图片'));img.src=u})}
+async function handleFile(file){if(!file)return;currentImageData='';const reader=new FileReader();reader.onload=()=>{currentImageData=reader.result};reader.readAsDataURL(file);$('previewImg').src=URL.createObjectURL(file);$('imagePreview').classList.remove('hidden');$('editor').classList.remove('hidden');$('date').value=new Date().toISOString().slice(0,10);$('merchant').value='';$('total').value='';$('rawText').value='';draftItems=[];renderItems();$('ocrStatus').textContent='正在优化图片…';$('progressBar').style.width='5%';if(!window.Tesseract){$('ocrStatus').textContent='OCR 引擎加载失败，请检查网络；你仍可手动填写。';return}try{const clean=await preprocess(file);$('ocrStatus').textContent='正在识别文字，请稍候…';const lang=$('ocrLang').value;const result=await Tesseract.recognize(clean,lang,{logger:m=>{if(m.status==='recognizing text')$('progressBar').style.width=Math.round(m.progress*100)+'%'}});const txt=result.data.text||'';$('rawText').value=txt;parseOCR(txt);$('ocrStatus').textContent='识别完成。请检查商家、日期、商品和金额；模糊部分请手动修改。';$('progressBar').style.width='100%'}catch(e){$('ocrStatus').textContent='OCR 暂时无法识别：'+e.message+'。你仍可手动填写。'}}
+function parseOCR(text){const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const merchant=lines.find(s=>s.length>2&&s.length<45&&!/\d{1,2}[./-]\d{1,2}/.test(s));if(merchant)$('merchant').value=merchant;let dm=text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);if(dm)$('date').value=`${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;else{dm=text.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})\b/);if(dm)$('date').value=`${dm[3]}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`}
+const moneyRe=/(?:RM|MYR)?\s*(\d{1,5}[.,]\d{2})\s*$/i,candidates=[];let foundTotal='';for(const line of lines){const m=line.match(moneyRe);if(!m)continue;const val=m[1].replace(',','.');if(/grand\s*total|net\s*total|total|amount\s*due|jumlah|subtotal/i.test(line)){if(/grand\s*total|net\s*total|total|jumlah/i.test(line))foundTotal=val;continue}if(/cash|paid|change|tax|rounding|balance|discount|savings/i.test(line))continue;const name=line.slice(0,m.index).replace(/[|*#]/g,' ').trim();if(name.length>1)candidates.push({name:name.slice(0,70),price:val,qty:'1'})}draftItems=candidates.slice(0,40);renderItems();if(foundTotal)$('total').value=foundTotal;else if(draftItems.length)$('total').value=draftItems.reduce((a,x)=>a+Number(x.price||0),0).toFixed(2)}
+async function saveReceipt(){const total=Number($('total').value);if(!Number.isFinite(total)||total<0){alert('请填写有效的收据总额。');return}const rec={id:Date.now().toString(),scope:$('scope').value,merchant:$('merchant').value.trim(),date:$('date').value,total,items:draftItems.filter(i=>i.name.trim()).map(i=>({...i})),rawText:$('rawText').value,image:currentImageData,createdAt:new Date().toISOString()};try{await putDB(rec);records.push(rec);$('ocrStatus').textContent='已保存到手机本机数据库。';$('editor').classList.add('hidden');$('imagePreview').classList.add('hidden');currentImageData='';renderHome();showTab('home')}catch(e){alert('保存失败：'+e.message+'。请先下载备份并检查手机储存空间。')}}async function deleteRecord(id){if(!confirm('确定删除这笔记录？'))return;await deleteDB(id);records=records.filter(r=>r.id!==id);renderRecords();renderHome()}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}function backupJSON(){const payload={app:'SmartReceipt AI',version:'0.2.0',exportedAt:new Date().toISOString(),records};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'SmartReceiptAI_backup.json')}function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function exportCSV(){const rows=[['日期','账目归属','商家','商品','数量','金额(RM)','收据总额(RM)']];records.forEach(r=>{if((r.items||[]).length)r.items.forEach(i=>rows.push([r.date,r.scope,r.merchant,i.name,i.qty,i.price,r.total]));else rows.push([r.date,r.scope,r.merchant,'','','',r.total])});download(new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'SmartReceiptAI_records.csv')}
+$('restoreInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),list=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(list))throw new Error('备份格式不正确');if(!confirm(`将导入 ${list.length} 笔记录，并与现有记录合并。相同 ID 会覆盖。继续吗？`))return;const map=new Map(records.map(r=>[r.id,r]));list.forEach(r=>map.set(String(r.id||Date.now()+Math.random()),r));records=[...map.values()];await replaceAllDB(records);renderHome();alert('备份恢复完成。')}catch(err){alert('恢复失败：'+err.message)}e.target.value=''});async function clearData(){if(!confirm('确定清除本机全部记录？此操作无法撤销，请先下载 JSON 备份。'))return;await replaceAllDB([]);records=[];renderHome();alert('本机记录已清除。')}
+$('cameraInput').addEventListener('change',e=>handleFile(e.target.files[0]));$('galleryInput').addEventListener('change',e=>handleFile(e.target.files[0]));init();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
