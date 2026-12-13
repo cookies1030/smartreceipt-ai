@@ -1,0 +1,1 @@
+# smartreceipt-ai
